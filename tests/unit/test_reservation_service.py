@@ -9,6 +9,8 @@ from app.domain.erreurs import (
     ConflitReservation,
     CreneauDansLePasse,
     CreneauInvalide,
+    ReservationCommencee,
+    ReservationDejaAnnulee,
     ReservationIntrouvable,
     VehiculeIndisponible,
     VehiculeIntrouvable,
@@ -123,3 +125,45 @@ def test_obtenir_reservation_existante(service):
 def test_obtenir_reservation_introuvable(service):
     with pytest.raises(ReservationIntrouvable):
         service.obtenir(42)
+
+
+# UC4 : annuler une réservation
+
+
+def test_annuler_reservation_confirmee(service, uow):
+    reservation = service.reserver(ALICE, VELO, h(10), h(11))
+    uow.valide = False
+
+    annulee = service.annuler(reservation.id)
+
+    assert annulee.statut == StatutReservation.ANNULEE
+    assert uow.valide
+
+
+def test_annuler_reservation_introuvable(service):
+    with pytest.raises(ReservationIntrouvable):
+        service.annuler(42)
+
+
+def test_annuler_deux_fois_refuse(service, uow):
+    reservation = service.reserver(ALICE, VELO, h(10), h(11))
+    service.annuler(reservation.id)
+    uow.valide = False
+    with pytest.raises(ReservationDejaAnnulee):
+        service.annuler(reservation.id)
+    assert not uow.valide
+
+
+def test_annuler_reservation_commencee_refuse(uow):
+    service = ReservationService(uow, horloge=lambda: MAINTENANT)
+    reservation = service.reserver(ALICE, VELO, h(10), h(11))
+    plus_tard = ReservationService(uow, horloge=lambda: h(10, 30))
+    with pytest.raises(ReservationCommencee):
+        plus_tard.annuler(reservation.id)
+    assert reservation.statut == StatutReservation.CONFIRMEE
+
+
+def test_creneau_libere_apres_annulation(service):
+    premiere = service.reserver(ALICE, VELO, h(10), h(12))
+    service.annuler(premiere.id)
+    assert service.reserver(BOB, VELO, h(10), h(12)).statut == StatutReservation.CONFIRMEE

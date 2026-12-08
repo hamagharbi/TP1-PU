@@ -90,3 +90,36 @@ def test_date_extreme_avec_fuseau_refusee_sans_erreur_serveur(client_http):
     )
     assert reponse.status_code == 422
     assert reponse.json()["erreur"] == "CRENEAU_INVALIDE"
+
+
+def _reserver(client_http, vehicule_id=1):
+    reponse = client_http.post(
+        "/reservations", json={"client_id": 1, "vehicule_id": vehicule_id, **CRENEAU_DEMAIN}
+    )
+    assert reponse.status_code == 201
+    return reponse.json()["id"]
+
+
+def test_annuler_puis_consulter(client_http):
+    reservation_id = _reserver(client_http)
+
+    reponse = client_http.post(f"/reservations/{reservation_id}/annulation")
+    assert reponse.status_code == 200
+    assert reponse.json()["statut"] == "ANNULEE"
+
+    assert client_http.get(f"/reservations/{reservation_id}").json()["statut"] == "ANNULEE"
+
+
+def test_annuler_reservation_inconnue(client_http):
+    reponse = client_http.post("/reservations/999/annulation")
+    assert reponse.status_code == 404
+    assert reponse.json()["erreur"] == "RESERVATION_INTROUVABLE"
+
+
+def test_annuler_deux_fois(client_http):
+    reservation_id = _reserver(client_http)
+    client_http.post(f"/reservations/{reservation_id}/annulation")
+
+    reponse = client_http.post(f"/reservations/{reservation_id}/annulation")
+    assert reponse.status_code == 409
+    assert reponse.json()["erreur"] == "RESERVATION_DEJA_ANNULEE"

@@ -8,6 +8,8 @@ from app.domain.erreurs import (
     ConflitClient,
     ConflitReservation,
     CreneauDansLePasse,
+    ReservationCommencee,
+    ReservationDejaAnnulee,
     ReservationIntrouvable,
     VehiculeIndisponible,
     VehiculeIntrouvable,
@@ -55,4 +57,17 @@ class ReservationService:
             reservation = uow.reservations.obtenir(reservation_id)
             if reservation is None:
                 raise ReservationIntrouvable(f"Réservation {reservation_id} introuvable.")
+            return reservation
+
+    def annuler(self, reservation_id: int) -> Reservation:
+        with self._uow as uow:
+            reservation = uow.reservations.obtenir(reservation_id)
+            if reservation is None:
+                raise ReservationIntrouvable(f"Réservation {reservation_id} introuvable.")
+            if reservation.statut != StatutReservation.CONFIRMEE:
+                raise ReservationDejaAnnulee("Cette réservation est déjà annulée.")
+            if reservation.debut <= self._horloge():
+                raise ReservationCommencee("Une réservation commencée ne peut plus être annulée.")
+            reservation.statut = StatutReservation.ANNULEE
+            uow.valider()
             return reservation
