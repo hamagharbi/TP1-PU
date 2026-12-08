@@ -1,0 +1,689 @@
+\documentclass[11pt,a4paper]{article}
+
+% ---------------------------------------------------------------
+% Rapport TP2 : pilotage du projet avec Scrum et JIRA
+% Compilation : pdflatex rapport-tp2.tex (deux passes pour la table des matières)
+% Texte et mise en forme sans couleur ; seuls les logos de la page de garde
+% gardent leurs couleurs d'origine.
+% ---------------------------------------------------------------
+
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage[french]{babel}
+\usepackage{lmodern}
+\usepackage[margin=2.3cm]{geometry}
+\usepackage{graphicx}
+\usepackage[export]{adjustbox}
+\usepackage{booktabs}
+\usepackage{tabularx}
+\usepackage{longtable}
+\usepackage{array}
+\usepackage{float}
+\usepackage{enumitem}
+\usepackage{amssymb}
+\usepackage{microtype}
+\usepackage[hidelinks]{hyperref}
+
+\graphicspath{{figures/}}
+\setlist{itemsep=2pt,topsep=4pt}
+\setlength{\emergencystretch}{3em}
+\newcolumntype{L}{>{\raggedright\arraybackslash}X}
+
+% Capture d'écran JIRA : insérée si le fichier existe, sinon un cadre le signale.
+\newcommand{\capture}[3]{%
+  \begin{figure}[!htbp]
+  \centering
+  \IfFileExists{figures/#1}%
+    {\includegraphics[width=\textwidth,max height=0.42\textheight,keepaspectratio]{#1}}%
+    {\fbox{\parbox[c][3cm][c]{0.9\textwidth}{\centering Capture JIRA à insérer : \texttt{#1}}}}
+  \caption{#2}
+  \label{#3}
+  \end{figure}}
+
+\hypersetup{
+  pdftitle={Compte rendu du TP n°2 : pilotage du projet avec Scrum et JIRA},
+  pdfauthor={Mohamed Gharbi, Mohamed Louay Bourkhis, Soufien Hmaidi, Adem Yengui, Salim Maddeh}
+}
+
+\begin{document}
+
+% ---------------------------------------------------------------
+% Page de garde
+% ---------------------------------------------------------------
+\begin{titlepage}
+\centering
+\begin{minipage}[c]{0.24\textwidth}
+  \centering
+  \adjincludegraphics[width=\linewidth,trim={{.07\width} {.33\height} {.07\width} {.28\height}},clip]{logo-carthage.png}
+\end{minipage}%
+\hfill
+\begin{minipage}[c]{0.48\textwidth}
+  \centering\small
+  République Tunisienne\\
+  Ministère de l'Enseignement Supérieur\\
+  et de la Recherche Scientifique\\[2pt]
+  \textbf{Université de Carthage}\\
+  \textbf{Institut National des Sciences}\\
+  \textbf{Appliquées et de Technologie}
+\end{minipage}%
+\hfill
+\begin{minipage}[c]{0.20\textwidth}
+  \centering
+  \includegraphics[width=0.85\linewidth]{logo-insat.png}
+\end{minipage}
+
+\vspace{3cm}
+\rule{\textwidth}{0.6pt}\\[0.6cm]
+{\LARGE Compte rendu du TP n\textsuperscript{o}\,2}\\[0.4cm]
+{\large Pilotage du projet avec Scrum et JIRA}\\[0.5cm]
+\rule{\textwidth}{0.6pt}
+
+\vspace{1cm}
+{\large Matière : \textbf{Processus unifié et approches agiles}}\\[0.2cm]
+{\large Filière : \textbf{RT4}}
+
+\vspace{2cm}
+{\large\textbf{Réalisé par :}}\\[0.4cm]
+Mohamed Gharbi\\
+Mohamed Louay Bourkhis\\
+Soufien Hmaidi\\
+Adem Yengui\\
+Salim Maddeh\\[0.4cm]
+RT4/2
+\vfill
+\end{titlepage}
+
+\tableofcontents
+\newpage
+
+% ===============================================================
+\section{Le projet}
+% ===============================================================
+
+Ce TP pilote avec Scrum le projet du TP1 : une API de location de vélos et de
+trottinettes en stations fixes, en Python avec FastAPI et SQLite. Le code, les
+tickets d'origine et les rapports sont dans le dépôt
+\url{https://github.com/hamagharbi/TP1-PU}. Le suivi Scrum se fait dans le projet
+JIRA \og PU\fg{} (clé \texttt{SCRUM}) du site
+\url{https://insat-team-sl18uiwt.atlassian.net}.
+
+Au TP1, seul UC2 \og Réserver un véhicule\fg{} était réalisé. Pendant ce TP, nous
+avons ajouté UC1 \og Consulter les véhicules disponibles\fg{} et UC4 \og Annuler
+une réservation\fg{}, avec leurs tests : la suite passe de 44 à 63 tests. Le
+document et JIRA décrivent le même travail : chaque ticket marqué terminé dans
+JIRA correspond à du code présent dans le dépôt.
+
+% ===============================================================
+\section{Organisation de l'équipe Scrum}
+% ===============================================================
+
+L'équipe compte cinq membres. Le Product Owner a été choisi par l'équipe ; le
+Scrum Master a été tiré au sort parmi les quatre autres membres.
+
+\begin{table}[H]
+\centering
+\begin{tabularx}{\textwidth}{l l L}
+\toprule
+\textbf{Membre} & \textbf{Rôle} & \textbf{Responsabilités dans le projet} \\
+\midrule
+Mohamed Gharbi & Product Owner & Porte le Product Goal, rédige et ordonne le Product
+Backlog, fixe les priorités, accepte ou refuse les User Stories terminées. Il ne
+prend pas de tâches de développement. \\
+\midrule
+Salim Maddeh & Scrum Master & Anime les événements Scrum, fait respecter la
+Definition of Done, suit le tableau et les rapports JIRA, lève les obstacles. \\
+\midrule
+Mohamed Louay Bourkhis & Developer & Accès aux données et règles métier
+(\texttt{Creneau}, transaction \texttt{BEGIN IMMEDIATE}, méthode \texttt{lister}),
+adaptateur de paiement. \\
+\midrule
+Adem Yengui & Developer & Routes de l'API et services (réservation, disponibilités,
+annulation), calcul des montants. \\
+\midrule
+Soufien Hmaidi & Developer & Tests unitaires, d'intégration et de concurrence,
+intégration continue. \\
+\bottomrule
+\end{tabularx}
+\caption{Membres, rôles et responsabilités}
+\end{table}
+
+\noindent Les trois Developers estiment ensemble les User Stories en Story Points
+et découpent chaque story en sous-tâches qu'ils se répartissent.
+
+% ===============================================================
+\section{Préparation et pilotage du projet}
+% ===============================================================
+
+\subsection{Product Goal}
+
+\begin{center}
+\parbox{0.9\textwidth}{\itshape Permettre à un client de réserver en ligne un vélo
+ou une trottinette sur un créneau garanti sans conflit, de payer et de restituer le
+véhicule, et permettre à l'opérateur de gérer sa flotte.}
+\end{center}
+
+\subsection{Besoins et principales fonctionnalités}
+
+Les besoins viennent des six cas d'utilisation du TP1, regroupés en quatre Epics
+dans JIRA.
+
+\begin{table}[H]
+\centering
+\begin{tabularx}{\textwidth}{l l L}
+\toprule
+\textbf{Epic (clé)} & \textbf{UC} & \textbf{Fonctionnalités} \\
+\midrule
+Réservation (\texttt{SCRUM-4}) & UC1, UC2, UC4 & consulter les véhicules libres,
+réserver sans double réservation, annuler, consulter ses réservations \\
+Paiement et restitution (\texttt{SCRUM-5}) & UC3, UC5 & payer la location, restituer
+le véhicule avec le prix final \\
+Gestion de la flotte (\texttt{SCRUM-6}) & UC6 & ajouter, mettre en maintenance,
+retirer un véhicule \\
+Socle technique (\texttt{SCRUM-7}) & aucun & architecture en couches, base SQLite,
+intégration continue, authentification \\
+\bottomrule
+\end{tabularx}
+\caption{Epics et fonctionnalités}
+\end{table}
+
+\subsection{Product Backlog et priorisation}
+
+Le Product Owner a ordonné le backlog avec les critères du TP1 : valeur métier,
+risque et impact sur l'architecture. La réservation sans conflit passe en premier,
+car tout le reste en dépend ; le paiement suit, car il dépend d'un système externe ;
+la gestion de la flotte vient en dernier.
+
+\begin{longtable}{p{1.7cm} p{8.1cm} c l l}
+\toprule
+\textbf{Clé} & \textbf{User Story} & \textbf{SP} & \textbf{Priorité} & \textbf{Sprint} \\
+\midrule
+\endhead
+\texttt{SCRUM-12} & réservation refusée si le véhicule est déjà pris (US2) & 5 & Highest & 1 \\
+\texttt{SCRUM-8} & réserver un véhicule sur un créneau (US1) & 8 & High & 1 \\
+\texttt{SCRUM-15} & connaître le montant estimé (US3) & 2 & Medium & 1 \\
+\texttt{SCRUM-17} & voir les véhicules libres d'une station (US4) & 5 & High & 2 \\
+\texttt{SCRUM-21} & annuler une réservation avant son début (US5) & 3 & Medium & 2 \\
+\texttt{SCRUM-24} & consulter mes réservations (US6) & 3 & Low & 2, puis 3 \\
+\texttt{SCRUM-27} & payer la location (US7) & 8 & High & 3 \\
+\texttt{SCRUM-31} & restituer le véhicule et voir le prix final (US8) & 5 & Medium & 3 \\
+\texttt{SCRUM-34} & ajouter un véhicule à la flotte (US9) & 3 & Medium & backlog \\
+\texttt{SCRUM-35} & mettre un véhicule en maintenance (US10) & 2 & Low & backlog \\
+\texttt{SCRUM-36} & retirer un véhicule de la flotte (US11) & 2 & Low & backlog \\
+\texttt{SCRUM-37} & s'authentifier (US12) & 5 & Medium & backlog \\
+\midrule
+ & \textbf{Total} & \textbf{51} & & \\
+\bottomrule
+\caption{Product Backlog (User Stories)}
+\end{longtable}
+
+\noindent Le backlog contient aussi deux Tasks techniques (\texttt{SCRUM-38}
+architecture et SQLite, \texttt{SCRUM-39} intégration continue) et deux Bugs trouvés
+pendant la relecture du TP1 (\texttt{SCRUM-40} erreur 500 sur un identifiant trop
+grand, \texttt{SCRUM-41} dates renvoyées sans fuseau horaire).
+
+\subsection{Architecture du système}
+
+L'architecture est celle construite au TP1, en couches. UC1 et UC4 s'y sont ajoutés
+sans la modifier : un service et une route de plus pour UC1, une méthode et une
+route de plus pour UC4.
+
+\begin{table}[H]
+\centering
+\begin{tabularx}{\textwidth}{l L}
+\toprule
+\textbf{Couche} & \textbf{Contenu} \\
+\midrule
+Contrôleur (\texttt{app/api}) & routes \texttt{/reservations} et
+\texttt{/vehicules/disponibles}, schémas Pydantic \\
+Service (\texttt{app/services}) & \texttt{ReservationService} (réserver, consulter,
+annuler), \texttt{DisponibiliteService} ; ils ne voient les dépôts qu'à travers des
+interfaces \\
+Métier (\texttt{app/domain}) & \texttt{Creneau}, tarif, énumérations, erreurs
+métier \\
+Accès aux données (\texttt{app/repositories}) & dépôts SQLAlchemy sur SQLite,
+transaction \texttt{BEGIN IMMEDIATE} \\
+\bottomrule
+\end{tabularx}
+\caption{Couches de l'application}
+\end{table}
+
+\subsection{Conception générale}
+
+La figure~\ref{fig:uc} rappelle les acteurs et les cas d'utilisation. Le diagramme
+de classes de la figure~\ref{fig:classes} montre la conception de la réservation,
+qui sert de modèle aux autres UC.
+
+\begin{figure}[!htbp]
+\centering
+\includegraphics[width=0.85\textwidth]{cas-utilisation.png}
+\caption{Diagramme de cas d'utilisation}
+\label{fig:uc}
+\end{figure}
+
+\begin{figure}[!htbp]
+\centering
+\includegraphics[width=\textwidth]{classes-uc2.png}
+\caption{Diagramme de classes de la réservation}
+\label{fig:classes}
+\end{figure}
+
+\noindent La figure~\ref{fig:sequence} suit une réservation de la requête jusqu'à
+l'enregistrement, avec le cas où le créneau est déjà pris. UC1 et UC4 reprennent le
+même chemin à travers les couches.
+
+\begin{figure}[!htbp]
+\centering
+\includegraphics[width=\textwidth]{sequence-uc2.png}
+\caption{Diagramme de séquence de la réservation}
+\label{fig:sequence}
+\end{figure}
+
+\subsection{Exigences fonctionnelles et non fonctionnelles}
+
+\begin{table}[H]
+\centering
+\begin{tabularx}{\textwidth}{L L}
+\toprule
+\textbf{Fonctionnelles} & \textbf{Non fonctionnelles} \\
+\midrule
+Réserver un véhicule sans chevauchement (US1, US2). &
+Concurrence : deux demandes simultanées sur le même créneau, une seule réussit. \\
+\midrule
+Consulter les véhicules libres d'une station (US4). &
+Performance : réponse en moins de 200 ms en charge nominale ; objectif fixé au TP1,
+pas encore mesuré. \\
+\midrule
+Annuler une réservation avant son début (US5). &
+Plateforme : API web en Python 3.13, FastAPI, SQLite ; tests sous Windows et sous
+Linux dans la CI. \\
+\midrule
+Payer et restituer (US7, US8). &
+Sécurité : entrées validées ; authentification encore à faire (US12). \\
+\midrule
+Gérer la flotte (US9 à US11). &
+Intégration : passerelle de paiement externe (simulée) ; CI GitHub Actions. \\
+\midrule
+Estimer le montant à la réservation (US3). &
+Données : dates en UTC, montants en centimes entiers. \\
+\bottomrule
+\end{tabularx}
+\caption{Exigences}
+\end{table}
+
+% ===============================================================
+\section{Planification des sprints}
+% ===============================================================
+
+\subsection{Nombre et durée des sprints}
+
+Nous avons prévu trois sprints d'une semaine chacun. La validation du TP tombant le
+lendemain de la mise en place de JIRA, nous avons déroulé ces trois sprints le
+8 décembre 2026, sur des fenêtres de quelques dizaines de minutes : démarrage du
+sprint, passage des tickets par les états To Do, In Progress et Done, puis clôture.
+Les dates des sprints dans JIRA sont donc ces fenêtres réelles, et non des semaines.
+La section~\ref{sec:limites} revient sur ce choix.
+
+\subsection{Sprint Goals}
+
+\begin{table}[H]
+\centering
+\begin{tabularx}{\textwidth}{l L}
+\toprule
+\textbf{Sprint} & \textbf{Sprint Goal} \\
+\midrule
+Sprint 1 & Un client peut réserver un véhicule sur un créneau, et deux demandes
+simultanées sur le même créneau ne donnent jamais deux réservations. \\
+Sprint 2 & Un client peut voir les véhicules libres sur un créneau et annuler une
+réservation qui n'a pas commencé. \\
+Sprint 3 & Un client peut payer sa réservation et restituer le véhicule avec le prix
+final calculé sur la durée réelle. \\
+\bottomrule
+\end{tabularx}
+\caption{Objectifs des sprints}
+\end{table}
+
+\subsection{Epics, User Stories et tâches}
+
+JIRA porte trois niveaux : l'Epic regroupe des User Stories, chaque story se découpe
+en sous-tâches assignées à un Developer. Par exemple, l'Epic Réservation
+(\texttt{SCRUM-4}) contient US4 (\texttt{SCRUM-17}), découpée en trois sous-tâches :
+méthode \texttt{lister} du dépôt (Mohamed Louay Bourkhis), service et route
+\texttt{GET /vehicules/disponibles} (Adem Yengui), tests unitaires et d'intégration
+(Soufien Hmaidi). Le backlog compte 4 Epics, 12 User Stories, 18 sous-tâches,
+2 Tasks et 2 Bugs.
+
+\subsection{Sprint Backlogs}
+
+\begin{table}[H]
+\centering
+\begin{tabularx}{\textwidth}{l L c}
+\toprule
+\textbf{Sprint} & \textbf{Éléments (clé JIRA)} & \textbf{SP engagés} \\
+\midrule
+Sprint 1 & US1 (\texttt{SCRUM-8}), US2 (\texttt{SCRUM-12}), US3 (\texttt{SCRUM-15}),
+Tasks \texttt{SCRUM-38} et \texttt{SCRUM-39}, Bugs \texttt{SCRUM-40} et
+\texttt{SCRUM-41} & 15 \\
+\midrule
+Sprint 2 & US4 (\texttt{SCRUM-17}), US5 (\texttt{SCRUM-21}), US6 (\texttt{SCRUM-24})
+& 11 \\
+\midrule
+Sprint 3 & US6 (\texttt{SCRUM-24}, reportée), US7 (\texttt{SCRUM-27}), US8
+(\texttt{SCRUM-31}) & 16 \\
+\bottomrule
+\end{tabularx}
+\caption{Sprint Backlogs}
+\end{table}
+
+\noindent Les sous-tâches suivent leur story dans le sprint. Les Tasks et les Bugs
+n'ont pas de Story Points : ils ne comptent pas dans la vélocité.
+
+\subsection{Estimation en Story Points}
+
+Les Developers estiment chaque story en Story Points sur la suite de Fibonacci
+(1, 2, 3, 5, 8), par comparaison avec une story de référence : US3, le calcul du
+montant, vaut 2. US1 vaut 8, car elle combine validation du créneau, contrôle des
+existences et enregistrement. US2 vaut 5 malgré peu de code, car le risque de
+concurrence demande un test difficile à écrire. Le backlog totalise 51 Story Points.
+
+\subsection{User Stories et critères d'acceptation}
+
+Chaque story suit le format \og En tant que [utilisateur], je souhaite
+[fonctionnalité] afin de [bénéfice]\fg{}. Ses critères d'acceptation sont écrits
+dans la description du ticket JIRA ; les voici pour les stories des trois sprints.
+
+\paragraph{US1 (\texttt{SCRUM-8}).} En tant que client, je souhaite réserver un
+véhicule sur un créneau afin d'être sûr de l'avoir à l'heure prévue.
+\begin{itemize}
+  \item Étant donné un véhicule libre, quand le client réserve un créneau futur de
+        24 h au plus, alors la réservation est créée avec le statut
+        \texttt{CONFIRMEE} (réponse 201).
+  \item Quand le début n'est pas avant la fin, ou que le créneau dépasse 24 h, alors
+        la demande est refusée (422 \texttt{CRENEAU\_INVALIDE}).
+  \item Quand le début est déjà passé, alors la demande est refusée
+        (422 \texttt{CRENEAU\_DANS\_LE\_PASSE}).
+  \item Quand le client ou le véhicule n'existe pas, alors la demande est refusée
+        (404).
+\end{itemize}
+
+\paragraph{US2 (\texttt{SCRUM-12}).} En tant que client, je souhaite que ma demande
+soit refusée si le véhicule est déjà pris afin de ne jamais trouver un véhicule
+réservé par un autre.
+\begin{itemize}
+  \item Quand un autre client demande un créneau qui chevauche une réservation
+        confirmée, alors la demande est refusée (409 \texttt{CONFLIT\_RESERVATION}).
+  \item Quand deux demandes arrivent au même moment sur le même créneau, alors une
+        seule réussit.
+  \item Deux créneaux contigus, de 10 h à 11 h puis de 11 h à 12 h, sont acceptés.
+  \item Une réservation annulée ne bloque pas le créneau.
+\end{itemize}
+
+\paragraph{US3 (\texttt{SCRUM-15}).} En tant que client, je souhaite connaître le
+montant estimé dès la réservation afin de savoir combien je vais payer.
+\begin{itemize}
+  \item Le montant est de 2 euros par heure entamée pour un vélo, 3 euros pour une
+        trottinette ; une trottinette réservée de 10 h à 11 h 30 coûte 6 euros.
+  \item Le montant est stocké et renvoyé en centimes entiers.
+\end{itemize}
+
+\paragraph{US4 (\texttt{SCRUM-17}).} En tant que client, je souhaite voir les
+véhicules libres d'une station sur un créneau afin de choisir celui que je vais
+réserver.
+\begin{itemize}
+  \item Quand le client donne un créneau futur, alors l'API renvoie les véhicules
+        disponibles, triés par numéro.
+  \item Les véhicules en maintenance et ceux déjà réservés sur un créneau qui
+        chevauche n'apparaissent pas.
+  \item Quand le client précise une station, seuls les véhicules de cette station
+        apparaissent.
+  \item Un créneau invalide ou passé est refusé (422).
+\end{itemize}
+
+\paragraph{US5 (\texttt{SCRUM-21}).} En tant que client, je souhaite annuler une
+réservation avant son début afin de libérer le créneau.
+\begin{itemize}
+  \item Quand le client annule une réservation confirmée qui n'a pas commencé, son
+        statut passe à \texttt{ANNULEE} et le créneau redevient libre.
+  \item Annuler une réservation déjà annulée est refusé
+        (409 \texttt{RESERVATION\_DEJA\_ANNULEE}).
+  \item Annuler une réservation commencée est refusé
+        (409 \texttt{RESERVATION\_COMMENCEE}).
+  \item Annuler une réservation inconnue est refusé (404).
+\end{itemize}
+
+\paragraph{US6 (\texttt{SCRUM-24}).} En tant que client, je souhaite consulter mes
+réservations afin de retrouver leurs créneaux et leur statut.
+\begin{itemize}
+  \item Le client voit ses réservations avec le véhicule, le créneau, le statut et le
+        montant, de la plus proche à la plus lointaine.
+  \item Un client sans réservation reçoit une liste vide.
+\end{itemize}
+
+\paragraph{US7 (\texttt{SCRUM-27}).} En tant que client, je souhaite payer ma
+location afin de valider ma réservation.
+\begin{itemize}
+  \item Le client paie le montant estimé d'une réservation confirmée.
+  \item Quand la passerelle (simulée) refuse, la réservation reste non payée et le
+        client voit le motif.
+  \item Un même paiement envoyé deux fois n'est débité qu'une fois.
+\end{itemize}
+
+\paragraph{US8 (\texttt{SCRUM-31}).} En tant que client, je souhaite restituer le
+véhicule et voir le prix final afin de clore ma location.
+\begin{itemize}
+  \item Le prix final est calculé sur la durée réelle, chaque heure entamée étant
+        due, et le véhicule redevient disponible.
+  \item Restituer une réservation qui n'a pas commencé est refusé.
+\end{itemize}
+
+\noindent Les stories du backlog (US9 à US12) ont aussi leurs critères dans JIRA.
+
+\subsection{Maquettes}
+
+Le TP1 a produit une API sans interface. Les maquettes des figures~\ref{fig:m1}
+à~\ref{fig:m5} montrent les écrans d'une future interface web. Leurs champs,
+montants et messages d'erreur reprennent ceux de l'API ; les maquettes 4 (pour
+US6) et 5 (pour US7) décrivent des écrans encore à réaliser.
+
+\begin{figure}[!htbp]
+\centering
+\includegraphics[width=0.85\textwidth]{disponibilites.png}
+\caption{Maquette des véhicules disponibles (US4)}
+\label{fig:m1}
+\end{figure}
+
+\begin{figure}[!htbp]
+\centering
+\includegraphics[width=0.55\textwidth]{reservation.png}
+\caption{Maquette de la réservation (US1, US3)}
+\label{fig:m2}
+\end{figure}
+
+\begin{figure}[!htbp]
+\centering
+\includegraphics[width=0.85\textwidth]{confirmation.png}
+\caption{Maquette de la réponse : confirmation ou refus (US1, US2)}
+\label{fig:m3}
+\end{figure}
+
+\begin{figure}[!htbp]
+\centering
+\includegraphics[width=0.75\textwidth]{mes-reservations.png}
+\caption{Maquette de mes réservations (US5, US6)}
+\label{fig:m4}
+\end{figure}
+
+\begin{figure}[!htbp]
+\centering
+\includegraphics[width=0.55\textwidth]{paiement.png}
+\caption{Maquette du paiement (US7)}
+\label{fig:m5}
+\end{figure}
+
+\subsection{Definition of Done}
+
+Une User Story est terminée quand toutes ces conditions sont vraies :
+\begin{itemize}
+  \item tous ses critères d'acceptation sont couverts par au moins un test
+        automatisé ;
+  \item les tests ont été écrits avant le code et la suite complète passe, en local
+        et dans la CI GitHub Actions ;
+  \item le code respecte les couches : aucune règle métier dans les routes, aucun
+        appel SQLAlchemy dans les services ;
+  \item les erreurs renvoient un code HTTP cohérent et le format
+        \texttt{\{"erreur", "message"\}} ;
+  \item le code est fusionné dans \texttt{main} depuis la branche de l'UC ;
+  \item ses sous-tâches sont terminées dans JIRA et le Product Owner a accepté la
+        story.
+\end{itemize}
+
+% ===============================================================
+\section{Événements Scrum}
+% ===============================================================
+
+Le tableau décrit chaque événement tel que l'équipe l'applique, avec la trace qu'il
+laisse dans JIRA. Avec des sprints déroulés en une journée, les événements ont été
+très courts ; nous ne présentons donc pas de comptes rendus détaillés.
+
+\begin{table}[H]
+\centering
+\begin{tabularx}{\textwidth}{l l L L}
+\toprule
+\textbf{Événement} & \textbf{Participants} & \textbf{Déroulement} & \textbf{Trace dans JIRA} \\
+\midrule
+Sprint Planning & toute l'équipe & le PO présente les stories prioritaires, les
+Developers estiment et choisissent ce qui tient dans le sprint & Sprint Goal et
+dates du sprint, tickets placés dans le sprint \\
+\midrule
+Daily Scrum & Developers, Scrum Master & chacun dit ce qu'il a terminé, ce qu'il
+fait ensuite et ce qui le bloque & tickets déplacés sur le tableau \\
+\midrule
+Sprint Review & toute l'équipe & démonstration de l'API ; le PO accepte ou refuse
+chaque story & stories passées à Done, sprint clôturé \\
+\midrule
+Sprint Retrospective & toute l'équipe & ce qui a bien marché, ce qui est à
+améliorer pour le sprint suivant & aucune trace directe \\
+\bottomrule
+\end{tabularx}
+\caption{Événements Scrum}
+\end{table}
+
+% ===============================================================
+\section{Suivi et évaluation de l'avancement}
+% ===============================================================
+
+\subsection{État des User Stories et des tâches}
+
+Le tableau Scrum de JIRA (figure~\ref{fig:tableau}) montre le Sprint 3 en cours :
+US7 en cours avec une sous-tâche terminée, US8 et US6 à faire.
+
+\capture{jira-tableau.png}{Tableau Scrum du Sprint 3 dans JIRA}{fig:tableau}
+
+\subsection{Burndown Chart}
+
+Le burndown d'un sprint trace les Story Points restants dans le temps, face à une
+ligne de rythme idéal. Dans celui du Sprint 1 (figure~\ref{fig:burndown}), la courbe
+part de 15 points, tombe à 7 quand US1 (8 points) est terminée, à 5 après US3, puis
+à 0 après US2. Les paliers montrent que le travail se termine par story entière : une
+story à moitié faite ne fait pas baisser la courbe.
+
+\capture{jira-burndown.png}{Burndown du Sprint 1}{fig:burndown}
+
+\subsection{Sprint Reports}
+
+Le Sprint Report liste ce qui a été terminé et ce qui ne l'a pas été. Celui du
+Sprint 2 (figure~\ref{fig:rapport}) montre US4 et US5 terminées et US6 non terminée.
+
+\capture{jira-sprint-report.png}{Sprint Report du Sprint 2}{fig:rapport}
+
+\subsection{Travail prévu et travail réalisé}
+
+\begin{table}[H]
+\centering
+\begin{tabularx}{\textwidth}{l c c L}
+\toprule
+\textbf{Sprint} & \textbf{SP engagés} & \textbf{SP terminés} & \textbf{Écart} \\
+\midrule
+Sprint 1 & 15 & 15 & aucun \\
+Sprint 2 & 11 & 8 & US6 (3 SP) non commencée, reportée au Sprint 3 \\
+Sprint 3 & 16 & en cours & US7 commencée \\
+\bottomrule
+\end{tabularx}
+\caption{Prévu et réalisé}
+\end{table}
+
+\noindent La vélocité mesurée est de 15 puis 8 Story Points, soit 11,5 en moyenne
+(figure~\ref{fig:velocite}). Au Sprint 2, l'équipe a engagé US6 en plus de US4 et
+US5 et n'a pas eu le temps de la faire. Pour le Sprint 3, elle engage 16 points :
+c'est au-dessus de cette moyenne, un risque que la revue du Sprint 3 devra confirmer
+ou corriger.
+
+Le graphique affiche un engagement de 0 pour le Sprint 2. Nous avons placé les
+stories dans le sprint dans la même seconde que son démarrage, et JIRA les a
+comptées comme ajoutées après le début. Le Sprint Report du même sprint
+(figure~\ref{fig:rapport}) retrouve bien les 11 points engagés ; la leçon est de
+remplir le Sprint Backlog avant de lancer le sprint.
+
+\capture{jira-velocite.png}{Graphique de vélocité}{fig:velocite}
+
+% ===============================================================
+\section{Manipulation de JIRA}
+% ===============================================================
+
+\begin{table}[H]
+\centering
+\begin{tabularx}{\textwidth}{L L}
+\toprule
+\textbf{Demande de l'énoncé} & \textbf{Réalisation dans JIRA} \\
+\midrule
+Créer et configurer le projet Scrum & projet \og PU\fg{} (clé \texttt{SCRUM}), géré
+par l'équipe ; type Bug ajouté ; trois Developers invités et membres du projet \\
+Remplir et organiser le Product Backlog & 12 User Stories ordonnées par priorité,
+avec leurs critères d'acceptation \\
+Créer les types de tickets & 4 Epics, 12 Stories, 18 sous-tâches, 2 Tasks, 2 Bugs \\
+Décomposer les Epics & chaque story est rattachée à son Epic ; chaque story des
+sprints a ses sous-tâches \\
+Estimer en Story Points & champ \og Story point estimate\fg{}, 51 points au total \\
+Définir les priorités & de Highest (US2) à Low (US6, US10, US11) \\
+Assigner les tickets & sous-tâches aux trois Developers ; Epics au Product Owner \\
+Créer les Sprint Backlogs, objectifs et dates & trois sprints avec leur Sprint
+Goal et leurs dates \\
+Planifier et lancer les sprints & Sprints 1 et 2 démarrés puis clôturés ; Sprint 3
+démarré et en cours \\
+Mettre à jour le tableau & chaque ticket est passé par To Do, In Progress et Done \\
+Roadmap & dates de début et d'échéance des Epics (figure~\ref{fig:roadmap}) \\
+Rapports & burndown, vélocité et Sprint Reports (section précédente) \\
+\bottomrule
+\end{tabularx}
+\caption{Ce qui a été fait dans JIRA}
+\end{table}
+
+\capture{jira-backlog.png}{Product Backlog dans JIRA}{fig:backlog}
+
+\capture{jira-roadmap.png}{Roadmap (chronologie) du projet dans JIRA}{fig:roadmap}
+
+% ===============================================================
+\section{Limites et bilan}
+\label{sec:limites}
+% ===============================================================
+
+\begin{itemize}
+  \item \textbf{Sprints compressés.} Les trois sprints ont été déroulés le même jour,
+        sur des fenêtres courtes, pour être prêts à la validation. Les burndowns et
+        la vélocité reflètent donc cette chronologie ; ils montrent le mécanisme,
+        pas un rythme réel de travail sur plusieurs semaines.
+  \item \textbf{Roadmap.} Les dates des Epics suivent le plan nominal d'une semaine
+        par sprint, alors que les sprints eux-mêmes portent les dates réelles du
+        8 décembre.
+  \item \textbf{Comptes JIRA.} Les trois Developers ont été invités le jour même ;
+        leurs noms s'affichent par leur adresse tant qu'ils n'ont pas accepté
+        l'invitation.
+  \item \textbf{Périmètre.} UC1, UC2 et UC4 sont réalisés ; US6 à US12 restent à
+        faire, dont l'authentification (US12), qui manque encore pour un déploiement
+        réel.
+\end{itemize}
+
+\noindent Le projet est passé d'un seul cas d'utilisation réalisé à trois, avec 63
+tests qui passent. JIRA porte un backlog complet, deux sprints clôturés et un sprint
+en cours, et chaque ticket terminé correspond à du code présent dans le dépôt.
+
+\end{document}
