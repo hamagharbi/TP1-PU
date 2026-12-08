@@ -117,7 +117,7 @@ JIRA correspond à du code présent dans le dépôt.
 \section{Organisation de l'équipe Scrum}
 % ===============================================================
 
-L'équipe compte cinq membres. Le Product Owner a été choisi par l'équipe ; le
+L'équipe compte cinq membres. Mohamed Gharbi a pris le rôle de Product Owner ; le
 Scrum Master a été tiré au sort parmi les quatre autres membres.
 
 \begin{table}[H]
@@ -529,8 +529,9 @@ Une User Story est terminée quand toutes ces conditions sont vraies :
         et dans la CI GitHub Actions ;
   \item le code respecte les couches : aucune règle métier dans les routes, aucun
         appel SQLAlchemy dans les services ;
-  \item les erreurs renvoient un code HTTP cohérent et le format
-        \texttt{\{"erreur", "message"\}} ;
+  \item les erreurs métier renvoient un code HTTP cohérent et le format
+        \texttt{\{"erreur", "message"\}} ; les erreurs de format gardent la
+        réponse 422 de FastAPI ;
   \item le code est fusionné dans \texttt{main} depuis la branche de l'UC ;
   \item ses sous-tâches sont terminées dans JIRA et le Product Owner a accepté la
         story.
@@ -574,7 +575,9 @@ améliorer pour le sprint suivant & aucune trace directe \\
 \subsection{État des User Stories et des tâches}
 
 Le tableau Scrum de JIRA (figure~\ref{fig:tableau}) montre le Sprint 3 en cours :
-US7 en cours avec une sous-tâche terminée, US8 et US6 à faire.
+US7 en cours, avec deux sous-tâches commencées et aucune terminée ; US8 et US6 à
+faire. Aucun ticket du Sprint 3 n'est terminé, puisque le paiement et la
+restitution ne sont pas encore codés.
 
 \capture{jira-tableau.png}{Tableau Scrum du Sprint 3 dans JIRA}{fig:tableau}
 
@@ -649,7 +652,8 @@ Créer les Sprint Backlogs, objectifs et dates & trois sprints avec leur Sprint
 Goal et leurs dates \\
 Planifier et lancer les sprints & Sprints 1 et 2 démarrés puis clôturés ; Sprint 3
 démarré et en cours \\
-Mettre à jour le tableau & chaque ticket est passé par To Do, In Progress et Done \\
+Mettre à jour le tableau & chaque ticket terminé est passé par To Do, In Progress
+puis Done ; les autres sont restés à To Do ou en In Progress \\
 Roadmap & dates de début et d'échéance des Epics (figure~\ref{fig:roadmap}) \\
 Rapports & burndown, vélocité et Sprint Reports (section précédente) \\
 \bottomrule
