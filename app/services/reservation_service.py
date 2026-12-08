@@ -64,7 +64,7 @@ class ReservationService:
             reservation = uow.reservations.obtenir(reservation_id)
             if reservation is None:
                 raise ReservationIntrouvable(f"Réservation {reservation_id} introuvable.")
-            if reservation.statut != StatutReservation.CONFIRMEE:
+            if reservation.statut == StatutReservation.ANNULEE:
                 raise ReservationDejaAnnulee("Cette réservation est déjà annulée.")
             if reservation.debut <= self._horloge():
                 raise ReservationCommencee("Une réservation commencée ne peut plus être annulée.")
