@@ -12,6 +12,12 @@ class FauxDepotParId:
     def obtenir(self, identifiant: int):
         return self._par_id.get(identifiant)
 
+    def lister(self, station: str | None = None):
+        return [
+            e for _, e in sorted(self._par_id.items())
+            if station is None or e.station == station
+        ]
+
 
 class FauxDepotReservations:
     def __init__(self) -> None:

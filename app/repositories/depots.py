@@ -21,6 +21,12 @@ class SqlVehiculeRepository:
     def obtenir(self, vehicule_id: int) -> Vehicule | None:
         return self._session.get(Vehicule, vehicule_id)
 
+    def lister(self, station: str | None = None) -> list[Vehicule]:
+        requete = select(Vehicule).order_by(Vehicule.id)
+        if station is not None:
+            requete = requete.where(Vehicule.station == station)
+        return list(self._session.scalars(requete))
+
 
 class SqlReservationRepository:
     def __init__(self, session: Session) -> None:
