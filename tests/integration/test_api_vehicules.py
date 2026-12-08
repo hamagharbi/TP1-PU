@@ -27,3 +27,16 @@ def test_disponibilites_creneau_invalide(client_http):
     )
     assert reponse.status_code == 422
     assert reponse.json()["erreur"] == "CRENEAU_INVALIDE"
+
+
+def test_station_vide_liste_toutes_les_stations(client_http):
+    reponse = client_http.get("/vehicules/disponibles", params={**CRENEAU, "station": ""})
+    assert [v["id"] for v in reponse.json()] == [1, 2]
+
+
+def test_disponibilites_creneau_passe(client_http):
+    reponse = client_http.get(
+        "/vehicules/disponibles", params={"debut": "2026-10-06T10:00:00", "fin": "2026-10-06T11:00:00"}
+    )
+    assert reponse.status_code == 422
+    assert reponse.json()["erreur"] == "CRENEAU_DANS_LE_PASSE"

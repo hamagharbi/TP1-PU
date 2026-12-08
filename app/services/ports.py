@@ -23,6 +23,8 @@ class ReservationRepository(Protocol):
 
     def existe_chevauchement_client(self, client_id: int, creneau: Creneau) -> bool: ...
 
+    def vehicules_reserves(self, creneau: Creneau) -> set[int]: ...
+
 
 class UniteDeTravail(Protocol):
     clients: ClientRepository

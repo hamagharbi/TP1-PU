@@ -22,9 +22,9 @@ class DisponibiliteService:
         if creneau.debut <= self._horloge():  # R2
             raise CreneauDansLePasse("Le créneau doit commencer dans le futur.")
         with self._uow as uow:
+            reserves = uow.reservations.vehicules_reserves(creneau)
             return [
                 vehicule
                 for vehicule in uow.vehicules.lister(station)
-                if vehicule.etat == EtatVehicule.DISPONIBLE
-                and not uow.reservations.existe_chevauchement_vehicule(vehicule.id, creneau)
+                if vehicule.etat == EtatVehicule.DISPONIBLE and vehicule.id not in reserves
             ]
