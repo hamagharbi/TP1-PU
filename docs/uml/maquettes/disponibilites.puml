@@ -1,0 +1,17 @@
+@startsalt disponibilites
+title Maquette 1 : véhicules disponibles (US4, UC1)
+{+
+  <b>Véhicules disponibles
+  {
+    Station | ^Toutes les stations^ | Début | "08/10/2026 10:00" | Fin | "08/10/2026 12:00" | [Rechercher]
+  }
+  ==
+  {#
+    <b>N° | <b>Type | <b>Station | <b>Action
+    1 | Vélo | Gare | [Réserver]
+    2 | Trottinette | Campus | [Réserver]
+  }
+  ..
+  <i>Le véhicule 3 (en maintenance) n'apparaît pas.
+}
+@endsalt

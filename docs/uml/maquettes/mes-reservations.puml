@@ -1,0 +1,14 @@
+@startsalt mes-reservations
+title Maquette 4 : mes réservations (US5 réalisée, US6 à réaliser)
+{+
+  <b>Mes réservations
+  ==
+  {#
+    <b>N° | <b>Véhicule | <b>Créneau | <b>Statut | <b>Action
+    1 | Trottinette n°2 | 08/10 10:00 à 11:30 | CONFIRMEE | [Annuler]
+    2 | Vélo n°1 | 09/10 14:00 à 15:00 | ANNULEE | .
+  }
+  ..
+  <i>Annulation impossible après le début : RESERVATION_COMMENCEE (409)
+}
+@endsalt

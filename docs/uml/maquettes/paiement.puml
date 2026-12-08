@@ -1,0 +1,16 @@
+@startsalt paiement
+title Maquette 5 : payer la location (US7, à réaliser au Sprint 3)
+{+
+  <b>Paiement de la réservation n°1
+  ==
+  {
+    Montant | <b>6,00 euros
+    Titulaire | "                    "
+    Numéro de carte | "XXXX XXXX XXXX XXXX"
+  }
+  ==
+  { [Payer 6,00 euros] | [Annuler] }
+  ..
+  <i>Le paiement est transmis à la passerelle externe (simulée).
+}
+@endsalt

@@ -1,0 +1,16 @@
+@startsalt confirmation
+title Maquette 3 : réponse du système (US1, US2)
+{
+  {+
+    <b>Réservation confirmée
+    Réservation n°1, statut CONFIRMEE
+    Trottinette n°2, le 08/10/2026 de 10:00 à 11:30
+    [Voir mes réservations]
+  } | {+
+    <b>Réservation refusée
+    Le véhicule est déjà réservé sur ce créneau.
+    <i>Code : CONFLIT_RESERVATION (409)
+    [Voir d'autres véhicules]
+  }
+}
+@endsalt

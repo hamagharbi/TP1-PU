@@ -1,0 +1,15 @@
+@startsalt reservation
+title Maquette 2 : réserver un véhicule (US1, US3, UC2)
+{+
+  <b>Réserver la trottinette n°2 (station Campus)
+  ==
+  {
+    Début | "08/10/2026 10:00"
+    Fin | "08/10/2026 11:30"
+    Montant estimé | <b>6,00 euros
+    . | <i>2 heures entamées à 3 euros
+  }
+  ==
+  { [Confirmer la réservation] | [Retour] }
+}
+@endsalt
