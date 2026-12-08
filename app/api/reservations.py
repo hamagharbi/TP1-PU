@@ -57,3 +57,11 @@ def obtenir(
     service: ReservationService = Depends(service_reservation),
 ):
     return service.obtenir(reservation_id)
+
+
+@router.post("/{reservation_id}/annulation", response_model=ReservationLue)
+def annuler(
+    reservation_id: Annotated[int, Path(ge=1, le=ID_MAX)],
+    service: ReservationService = Depends(service_reservation),
+):
+    return service.annuler(reservation_id)

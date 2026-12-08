@@ -47,3 +47,13 @@ class VehiculeIndisponible(ErreurMetier):
 class ConflitClient(ErreurMetier):
     code = "CONFLIT_CLIENT"
     http_status = 409
+
+
+class ReservationDejaAnnulee(ErreurMetier):
+    code = "RESERVATION_DEJA_ANNULEE"
+    http_status = 409
+
+
+class ReservationCommencee(ErreurMetier):
+    code = "RESERVATION_COMMENCEE"
+    http_status = 409
