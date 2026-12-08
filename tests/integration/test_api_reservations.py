@@ -123,3 +123,15 @@ def test_annuler_deux_fois(client_http):
     reponse = client_http.post(f"/reservations/{reservation_id}/annulation")
     assert reponse.status_code == 409
     assert reponse.json()["erreur"] == "RESERVATION_DEJA_ANNULEE"
+
+
+def test_annuler_reservation_commencee(client_http, app):
+    from datetime import datetime
+
+    reservation_id = _reserver(client_http)
+    app.state.horloge = lambda: datetime(2026, 10, 8, 10, 30)
+
+    reponse = client_http.post(f"/reservations/{reservation_id}/annulation")
+    assert reponse.status_code == 409
+    assert reponse.json()["erreur"] == "RESERVATION_COMMENCEE"
+    assert client_http.get(f"/reservations/{reservation_id}").json()["statut"] == "CONFIRMEE"
