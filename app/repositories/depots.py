@@ -46,6 +46,15 @@ class SqlReservationRepository:
     def existe_chevauchement_client(self, client_id: int, creneau: Creneau) -> bool:
         return self._existe_chevauchement(Reservation.client_id == client_id, creneau)
 
+    def vehicules_reserves(self, creneau: Creneau) -> set[int]:
+        """Véhicules qui ont une réservation confirmée chevauchant le créneau."""
+        requete = select(Reservation.vehicule_id).distinct().where(
+            Reservation.statut == StatutReservation.CONFIRMEE,
+            Reservation.debut < creneau.fin,
+            Reservation.fin > creneau.debut,
+        )
+        return set(self._session.scalars(requete))
+
     def _existe_chevauchement(self, critere, creneau: Creneau) -> bool:
         requete = (
             select(Reservation.id)

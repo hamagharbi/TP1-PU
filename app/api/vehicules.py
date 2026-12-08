@@ -31,4 +31,5 @@ def vehicules_disponibles(
     station: str | None = None,
     service: DisponibiliteService = Depends(service_disponibilite),
 ):
-    return service.vehicules_disponibles(debut, fin, station)
+    # Une station vide (« Toutes les stations ») ne filtre pas.
+    return service.vehicules_disponibles(debut, fin, station or None)

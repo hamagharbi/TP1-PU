@@ -41,6 +41,9 @@ class FauxDepotReservations:
     def existe_chevauchement_vehicule(self, vehicule_id: int, creneau: Creneau) -> bool:
         return any(r.vehicule_id == vehicule_id for r in self._confirmees_qui_chevauchent(creneau))
 
+    def vehicules_reserves(self, creneau: Creneau) -> set[int]:
+        return {r.vehicule_id for r in self._confirmees_qui_chevauchent(creneau)}
+
     def existe_chevauchement_client(self, client_id: int, creneau: Creneau) -> bool:
         return any(r.client_id == client_id for r in self._confirmees_qui_chevauchent(creneau))
 
