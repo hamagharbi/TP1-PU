@@ -73,3 +73,11 @@ def test_detecte_chevauchement_pour_le_client(session):
     assert depot.existe_chevauchement_client(1, Creneau(h(11), h(13)))
     assert not depot.existe_chevauchement_client(1, Creneau(h(12), h(13)))
     assert not depot.existe_chevauchement_client(2, Creneau(h(11), h(13)))
+
+
+def test_lister_vehicules_par_station(session):
+    session.add(Vehicule(id=2, type=TypeVehicule.TROTTINETTE, station="Campus"))
+    session.flush()
+    depot = SqlVehiculeRepository(session)
+    assert [v.id for v in depot.lister()] == [1, 2]
+    assert [v.id for v in depot.lister("Campus")] == [2]
