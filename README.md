@@ -10,6 +10,7 @@ Petit système de location (6 cas d'utilisation) développé selon le Processus 
 - [Fiche UC2 Réserver un véhicule](docs/fiches/UC2-reserver-vehicule.md)
 - Diagrammes UML : [cas d'utilisation](docs/uml/cas-utilisation.puml), [classes UC2](docs/uml/classes-uc2.puml), [séquence UC2](docs/uml/sequence-uc2.puml), [Y du projet (2TUP)](docs/uml/2tup-y.puml)
 - [Checklist de revue croisée](docs/revue/checklist-revue-croisee.md)
+- [Rapport du TP2 : pilotage avec Scrum et JIRA](docs/rapport-tp2/rapport-tp2.pdf), maquettes dans `docs/uml/maquettes/`
 
 ## Lancer l'application
 
